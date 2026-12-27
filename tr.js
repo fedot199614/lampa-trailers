@@ -1,8 +1,9 @@
-/* Lampa Trailer Clean 2.8.1 | ES5, UTF-8 */
+/* Lampa Trailer Clean 2.8.2 | ES5, UTF-8 */
 (function(W,D){
 'use strict';
 if(W.__ksTrailerCleanV1)return;
-var L=W.Lampa, active, manual, cache=Object.create(null), libs={}, slots=[];
+var initialEvents=window.Lampa && window.Lampa.Listener;
+var L=window.Lampa, active, manual, cache=Object.create(null), libs={}, slots=[];
 var bad=/\b(teaser|featurette|interview|behind.the.scenes|bloopers|deleted.scene|sneak.peek|clip|promo|tv.spot|reaction|first.look|shorts)\b|тизер|интервью|отрывок|закулис|за кадром|фрагмент|промо|короткий ролик|fan.?made|фанатск|обзор|разбор|реакция|трейлер игры/i;
 var trailer=/\btrailer\b|трейлер/i;
 function note(s){if(L.Noty)L.Noty.show(s,{time:3000});}
@@ -68,11 +69,15 @@ function media(box,v,full,ready,fail,end,waiting){
  var layer=D.createElement('div');layer.className='ks-film';box.appendChild(layer);
  function fit(){
   if(full||dead)return;
-  var w=W.innerWidth,hg=W.innerHeight,r=video&&video.videoWidth?video.videoWidth/video.videoHeight:16/9;
-  // Assume letterboxing only on a near-16:9 encoded frame.
-  var scene=Math.abs(r-16/9)<0.045?2.4:r;
-  var width=Math.ceil(Math.max(w,hg*scene));
-  layer.style.width=width+'px';layer.style.height=Math.ceil(width/r)+'px';
+  // Same oversized 16:9 stage as 2.7.0, including under the header.
+  var width=Math.ceil(Math.max(W.innerWidth,W.innerHeight*16/9)*1.35);
+  var height=Math.ceil(width*9/16);
+  layer.style.width=width+'px';layer.style.height=height+'px';
+  box.style.width=width+'px';box.style.height=height+'px';
+  box.style.left='0px';box.style.top='0px';
+  var origin=box.getBoundingClientRect();
+  box.style.left=Math.floor((W.innerWidth-width)/2-origin.left)+'px';
+  box.style.top=Math.floor((W.innerHeight-height)/2-(origin.top||0))+'px';
  }
  function volume(x){
   try{if(video)video.volume=x;else if(v.type==='yt')p.setVolume(Math.round(x*100));else p.setVolume(x).catch(function(){});}catch(ignore){}
@@ -188,15 +193,18 @@ function full(e){
    body.style.setProperty('--ks-height',body.offsetHeight+'px');
    body.style.setProperty('--ks-shift',Math.min(0,body.getBoundingClientRect().left-info.getBoundingClientRect().left)+'px');
    hero.classList.add('ks-transition');
+   void body.offsetWidth;
   }
-  hero.classList.add('ks-switch');
-  hero.__ksSwap=setTimeout(function(){
+  function swap(){
    hero.classList.toggle('ks-cinematic',show);
+   void body.offsetWidth;
    hero.classList.remove('ks-switch');
    if(!show)hero.__ksReset=setTimeout(function(){
     hero.classList.remove('ks-transition');body.style.removeProperty('--ks-height');body.style.removeProperty('--ks-shift');
-   },550);
-  },245);
+   },620);
+  }
+  if(hero.classList.contains('ks-cinematic')===show)swap();
+  else{hero.classList.add('ks-switch');hero.__ksSwap=setTimeout(swap,320);}
  }
  function reveal(show){
   if(show===visible)return;
@@ -324,6 +332,8 @@ function cinema(item,native){
 function install(){
  L=W.Lampa;if(!L||!L.Select||!L.Select.show||!L.Listener||W.__ksTrailerCleanV1)return;
  W.__ksTrailerCleanV1=true;
+ // Use the public Lampa API directly for the extension checker.
+ var events=window.Lampa.Listener;
  var original=L.Select.show;
  L.Select.show=function(options){
   if(options&&/^YouTube\s*[-–—]\s*Трейлеры$/i.test(String(options.title).trim())&&Array.isArray(options.items)){
@@ -338,18 +348,21 @@ function install(){
   return original.apply(this,arguments);
  };
  var style=D.createElement('style');
+ var mask='linear-gradient(to right,rgba(0,0,0,.17),rgba(0,0,0,.33) 23%,rgba(0,0,0,.68) 39%,#000 54%,#000 100%),'+
+  'linear-gradient(to bottom,rgba(0,0,0,.74),#000 14%,#000 65%,rgba(0,0,0,.54) 77%,rgba(0,0,0,.08) 96%,transparent)';
  style.textContent=[
+ 'body.ks-live .head{filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}',
  'body.ks-live .head,body.ks-live .head__body{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}',
  'body.ks-live .background{opacity:0!important;transition:opacity .65s ease!important}',
  '.ks-transition .full-start-new__body{min-height:var(--ks-height)}',
  '.ks-transition .full-start-new__left{transition:opacity .52s ease-in-out}',
- '.ks-transition .full-start-new__right{min-width:0;transition:opacity .5s ease-in-out!important}',
- '.ks-transition.ks-switch .full-start-new__right{opacity:0!important;transition:opacity .22s ease-in-out!important}',
+ '.ks-transition .full-start-new__right{min-width:0;transition:opacity .54s ease-in-out!important;will-change:opacity}',
+ '.ks-transition.ks-switch .full-start-new__right{opacity:0!important;transition:opacity .26s ease-in-out!important}',
  '.ks-transition .full-start-new__title,.ks-transition .full-start-new__tagline{transition:none!important}',
  '.ks-cinematic .full-start-new__body{align-items:center}',
  '.ks-cinematic .full-start-new__left{opacity:0;pointer-events:none}',
  '.ks-cinematic .full-start-new__right{transform:translate3d(var(--ks-shift),0,0)}',
- '.ks-cinematic .full-start-new__title{font-size:2.95em!important;max-width:42vw;white-space:normal;overflow-wrap:break-word;line-height:1.09;-webkit-line-clamp:3;margin:.16em 0 .35em}',
+ '.ks-cinematic .full-start-new__title{font-size:2.95em!important;max-width:42vw;white-space:normal;overflow-wrap:break-word;line-height:1.09;-webkit-line-clamp:3;line-clamp:3;margin:.16em 0 .35em}',
  '.ks-cinematic .full-start-new__tagline{opacity:0;max-height:0;margin:0;overflow:hidden}',
  '.ks-cinematic .full-start-new__head{font-size:1.06em;max-width:42vw}',
  '.ks-cinematic .full-start-new__rate-line{flex-wrap:wrap;margin-bottom:.7em;max-width:46vw;font-size:.92em}',
@@ -358,10 +371,14 @@ function install(){
  '.ks-cinematic .full-start-new__buttons{flex-wrap:wrap;max-width:60vw;overflow:visible}',
  '.ks-cinematic .full-start-new__buttons .full-start__button{margin:.24em .48em .24em 0;font-size:1.17em}',
  '.full-start__background.ks-still-hidden{opacity:0!important;animation:none!important;transition:opacity .9s ease-in-out!important}',
- '.ks-backdrop,.ks-manual{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden;background:#000}',
- '.ks-backdrop{pointer-events:none;z-index:2;opacity:0;transition:opacity .65s ease-in-out}',
- '.ks-backdrop:after{content:"";position:absolute;inset:0;top:0;left:0;width:100%;height:100%;background:linear-gradient(90deg,rgba(9,12,19,.87),rgba(9,12,19,.65) 23%,transparent 57%),linear-gradient(180deg,rgba(9,12,19,.24),transparent 14%,transparent 62%,rgba(9,12,19,.6) 79%,#0b0e14)}',
- '.ks-film{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%;pointer-events:none}',
+ '.ks-manual{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden;background:#000}',
+ '.ks-backdrop{position:fixed;border:0;display:block;pointer-events:none;z-index:2;opacity:0;transition:opacity .8s ease-in-out;',
+ '-webkit-mask-image:'+mask+';-webkit-mask-composite:source-in;',
+ 'mask-image:'+mask+';mask-composite:intersect;',
+ '-webkit-mask-size:100vw 100vh;-webkit-mask-position:center;-webkit-mask-repeat:no-repeat;',
+ 'mask-size:100vw 100vh;mask-position:center;mask-repeat:no-repeat}',
+ '.ks-film{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}',
+ '.ks-backdrop .ks-film,.ks-backdrop .ks-film iframe,.ks-backdrop .ks-film video{max-width:none!important;max-height:none!important}',
  '.ks-film video,.ks-film iframe,.ks-film>div{display:block;width:100%!important;height:100%!important;border:0}',
  '.ks-backdrop video{object-fit:cover}.ks-manual video{object-fit:contain}',
  '.modal.ks-cinema{padding:0!important;background:#000!important;z-index:9999!important}',
@@ -369,7 +386,7 @@ function install(){
  '.ks-cinema .modal__head,.ks-cinema .modal__footer,.ks-cinema .head-backward{display:none!important}',
  '.ks-wait .ks-film{opacity:0}.ks-wait:after{content:"";position:absolute;top:50%;left:50%;width:2em;height:2em;margin:-1em;border:.18em solid #ffffff38;border-top-color:white;border-radius:50%;animation:ks-spin .8s linear infinite}@keyframes ks-spin{to{transform:rotate(360deg)}}'
  ].join('');D.head.appendChild(style);
- window.Lampa.Listener.follow('full',full);
+ events.follow('full',full);
  L.Listener.follow('activity',function(e){
   if(!active||!e)return;
   var o=active.object;
@@ -377,9 +394,9 @@ function install(){
  });
  if(L.Player&&L.Player.listener&&L.Player.listener.follow)['start','create','external'].forEach(function(k){L.Player.listener.follow(k,stop);});
  W.addEventListener('pagehide',function(){stop();if(manual)manual();});
- function announce(){note('Trailer Clean 2.8.1 · RU → любой язык');}
+ function announce(){note('Trailer Clean 2.8.2 · RU → любой язык');}
  if(W.appready)announce();else L.Listener.follow('app',function(e){if(e.type==='ready')announce();});
 }
 install();
-if(!W.__ksTrailerCleanV1&&L&&L.Listener)L.Listener.follow('app',function(e){if(e.type==='ready')install();});
+if(!W.__ksTrailerCleanV1&&initialEvents)initialEvents.follow('app',function(e){if(e.type==='ready')install();});
 })(window,document);
