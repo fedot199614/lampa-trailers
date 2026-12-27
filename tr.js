@@ -1,4 +1,4 @@
-/* Lampa Trailer Clean 2.8.0 | ES5, UTF-8 */
+/* Lampa Trailer Clean 2.8.1 | ES5, UTF-8 */
 (function(W,D){
 'use strict';
 if(W.__ksTrailerCleanV1)return;
@@ -369,7 +369,7 @@ function install(){
  '.ks-cinema .modal__head,.ks-cinema .modal__footer,.ks-cinema .head-backward{display:none!important}',
  '.ks-wait .ks-film{opacity:0}.ks-wait:after{content:"";position:absolute;top:50%;left:50%;width:2em;height:2em;margin:-1em;border:.18em solid #ffffff38;border-top-color:white;border-radius:50%;animation:ks-spin .8s linear infinite}@keyframes ks-spin{to{transform:rotate(360deg)}}'
  ].join('');D.head.appendChild(style);
- L.Listener.follow('full',full);
+ window.Lampa.Listener.follow('full',full);
  L.Listener.follow('activity',function(e){
   if(!active||!e)return;
   var o=active.object;
@@ -377,7 +377,7 @@ function install(){
  });
  if(L.Player&&L.Player.listener&&L.Player.listener.follow)['start','create','external'].forEach(function(k){L.Player.listener.follow(k,stop);});
  W.addEventListener('pagehide',function(){stop();if(manual)manual();});
- function announce(){note('Trailer Clean 2.8.0 · RU → любой язык');}
+ function announce(){note('Trailer Clean 2.8.1 · RU → любой язык');}
  if(W.appready)announce();else L.Listener.follow('app',function(e){if(e.type==='ready')announce();});
 }
 install();
