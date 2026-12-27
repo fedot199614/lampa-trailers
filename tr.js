@@ -1,4 +1,4 @@
-/* Lampa Trailer Clean 2.8.4 | ES5, UTF-8 */
+/* Lampa Trailer Clean 2.8.5 | ES5, UTF-8 */
 (function(W,D){
 'use strict';
 if(W.__ksTrailerCleanV1)return;
@@ -67,26 +67,18 @@ function library(kind,cb){
 function media(box,v,full,ready,fail,end,waiting){
  var dead=false,hold=false,p,h,video,clock=0,last=-1,advanced=0,shown=false,fade,vol=0,stuck=Date.now(),playing=false;
  var layer=D.createElement('div');layer.className='ks-film';box.appendChild(layer);
- function fit(){
-  if(full||dead)return;
-  // Keep mask at viewport size. Zoom only the media plane, once.
-  var w=W.innerWidth,hg=W.innerHeight,width=Math.ceil(Math.max(w,hg*16/9)),height=Math.ceil(width*9/16);
+ function sizeBackdropOnce(){
+  if(full)return;
+  var w=W.innerWidth,hg=W.innerHeight;
+  var width=Math.ceil(Math.max(w,hg*16/9)*1.35);
+  var height=Math.ceil(width*9/16);
   box.style.width=w+'px';box.style.height=hg+'px';
   box.style.left='0px';box.style.top='0px';
   var origin=box.getBoundingClientRect();
   box.style.left=-origin.left+'px';box.style.top=-(origin.top||0)+'px';
   layer.style.width=width+'px';layer.style.height=height+'px';
-  layer.style.left=(w-width)/2+'px';layer.style.top=(hg-height)/2+'px';
-  layer.style.transformOrigin='50% 50%';
-  layer.style.transform='scale(1.35)';
-  var node=video||layer.querySelector('iframe');
-  if(!node)return;
-  // Some TV styles cap embedded players independently of their parent.
-  var rect=node.getBoundingClientRect();
-  if(rect.width>0&&rect.height>0){
-   var z=Math.max(1.35*width/rect.width,1.35*height/rect.height);
-   if(z>1.005&&z<1.7)layer.style.transform='scale('+(1.35*z)+')';
-  }
+  layer.style.left=Math.floor((w-width)/2)+'px';
+  layer.style.top=Math.floor((hg-height)/2)+'px';
  }
  function measure(){
   if(dead||hold||full||measured||!shown)return;
@@ -97,14 +89,14 @@ function media(box,v,full,ready,fail,end,waiting){
   measured=true;
   var src=video?(v.hls?'HLS':'HTML5'):v.type==='yt'?'YouTube':'Vimeo';
   var zoom=Math.round(100*Math.min(r.width/W.innerWidth,r.height/W.innerHeight));
-  if(W.console&&W.console.log)W.console.log('Trailer Clean 2.8.4',src,zoom+'%',Math.round(r.top)+'px');
+  if(W.console&&W.console.log)W.console.log('Trailer Clean 2.8.5',src,zoom+'%',Math.round(r.top)+'px');
  }
  function volume(x){
   try{if(video)video.volume=x;else if(v.type==='yt')p.setVolume(Math.round(x*100));else p.setVolume(x).catch(function(){});}catch(ignore){}
  }
  function show(){
   if(dead||hold||shown)return;
-  fit();shown=true;ready();
+  shown=true;ready();
   if(!full&&!measured)measure();
   if(!full){clearInterval(fade);fade=setInterval(function(){vol=Math.min(.6,vol+.06);volume(vol);if(vol>=.6)clearInterval(fade);},90);}
  }
@@ -145,9 +137,9 @@ function media(box,v,full,ready,fail,end,waiting){
   if(now-stuck>(shown?7500:10000))error();
  }
  var poll=setInterval(progress,250);
- fit();W.addEventListener('resize',fit);
+ sizeBackdropOnce();
  function destroy(){
-  dead=true;clearInterval(poll);clearInterval(fade);W.removeEventListener('resize',fit);
+  dead=true;clearInterval(poll);clearInterval(fade);
   if(h)h.destroy();
   if(video){video.onplaying=video.onerror=video.onwaiting=video.onended=video.onloadedmetadata=null;video.pause();video.removeAttribute('src');video.load();}
   if(p&&p.destroy)try{p.destroy();}catch(ignore){}
@@ -158,7 +150,7 @@ function media(box,v,full,ready,fail,end,waiting){
   if(v.type==='file'){
    video=D.createElement('video');layer.appendChild(video);video.controls=false;video.volume=full?1:0;
    video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.disablePictureInPicture=true;
-   video.onloadedmetadata=function(){fit();for(var i=0;video.textTracks&&i<video.textTracks.length;i++)video.textTracks[i].mode='disabled';};
+   video.onloadedmetadata=function(){for(var i=0;video.textTracks&&i<video.textTracks.length;i++)video.textTracks[i].mode='disabled';};
    video.onplaying=function(){playing=true;progress();};video.onwaiting=wait;video.onerror=error;video.onended=finish;
    if(v.hls&&!video.canPlayType('application/vnd.apple.mpegurl')&&!video.canPlayType('application/x-mpegURL')){
     var H=W.Hls;if(!H||!H.isSupported())return error();
@@ -412,7 +404,7 @@ function install(){
  if(L.Player&&L.Player.listener&&L.Player.listener.follow)['start','create','external'].forEach(function(k){L.Player.listener.follow(k,stop);});
  W.addEventListener('pagehide',function(){stop();if(manual)manual();});
  function announce(){
-  note('Trailer Clean 2.8.4 · RU → любой язык');
+  note('Trailer Clean 2.8.5 · RU → любой язык');
   // Repeat the extension check once on this device. Only inspect text, never execute.
   var url='https://is.gd/PgAK8L',flag='ksChecked283';
   try{
@@ -425,7 +417,7 @@ function install(){
      req.native(url,function(str){
       if(typeof str!=='string'||active||manual)return;
       var version=/Lampa Trailer Clean (\d+\.\d+\.\d+)/.exec(str);
-      if(version&&version[1]!=='2.8.4')note('Проверка ссылки · получена версия '+version[1]);
+      if(version&&version[1]!=='2.8.5')note('Проверка ссылки · получена версия '+version[1]);
       else if(!/Lampa\./.test(str))note(/<html|<!doctype/i.test(str)?'Проверка ссылки · пришла HTML-страница':'Проверка ссылки · нет кода Lampa');
      },function(){},false,{dataType:'text'});
     }catch(ignore){}
