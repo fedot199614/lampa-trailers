@@ -67,3 +67,28 @@ assert(source.includes('.ks-backdrop video{object-fit:contain}.ks-manual video{o
 assert(!source.includes('1.35'));
 console.log('PASS lower fade, contain, no added zoom');
 start([film('ru',1080)]);tick(250);let audioVideo=videos.at(-1);audioVideo.onplaying();assert.equal(audioVideo.volume,0);tick(450);assert.equal(audioVideo.volume,.5);tick(450);assert.equal(audioVideo.volume,1);tick(300);assert.equal(audioVideo.volume,1);stop();console.log("PASS 0 -> 50 -> 100% in 900ms")
+
+{
+ const listeners={};let modal,closed=0;
+ window.addEventListener=(k,f)=>listeners[k]=f;
+ window.removeEventListener=(k,f)=>{if(listeners[k]===f)delete listeners[k]};
+ window.Lampa.Modal={open(o){modal=o},render(){return {addClass(){}}},close(){closed++}};
+ window.Lampa.Controller={toggle(){}};
+ window.jQuery=()=>{let n=node();return {0:n,on(){return this},find(){return this},eq(){return this},append(){},text(){},val(){},addClass(k){n.classList.add(k)},removeClass(k){n.classList.remove(k)},hasClass(k){return n.classList.contains(k)}}};
+ function press(code){listeners.keydown({type:'keydown',keyCode:code,preventDefault(){},stopImmediatePropagation(){}})}
+ function open(url){
+  let item={title:'Трейлер',id:'abc12345678',url};
+  window.Lampa.Select.show({title:'YouTube - Трейлеры',items:[item],onSelect(){assert.fail()}}).onSelect(item);tick(1);
+ }
+ open('https://youtu.be/abc12345678');
+ let y=players.at(-1),paused=false;y.getDuration=()=>60;y.seekTo=t=>y.time=t;
+ y.pauseVideo=()=>{paused=true;y.ev.onStateChange({data:2})};
+ y.playVideo=()=>{paused=false;y.ev.onStateChange({data:1})};
+ y.ev.onReady({target:y});press(39);assert.equal(y.time,10);press(13);assert(paused);tick(16000);
+ assert.equal(closed,0);press(37);assert.equal(y.time,0);press(415);assert(!paused);modal.onBack();
+ assert.equal(closed,1);assert(!listeners.keydown&&!listeners.keyup);
+ open('https://example.org/demo.mp4');let file=videos.at(-1);file.duration=45;file.currentTime=20;file.onplaying();
+ press(412);assert.equal(file.currentTime,10);press(417);assert.equal(file.currentTime,20);
+ press(19);tick(15000);assert.equal(closed,1);press(413);assert.equal(closed,2);
+ console.log('PASS manual YouTube and MP4 seeking, extended pause, resume, close and listener cleanup');
+}
