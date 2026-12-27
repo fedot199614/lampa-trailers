@@ -1,4 +1,4 @@
-/* Lampa Trailer Clean 2.8.3 | ES5, UTF-8 */
+/* Lampa Trailer Clean 2.8.4 | ES5, UTF-8 */
 (function(W,D){
 'use strict';
 if(W.__ksTrailerCleanV1)return;
@@ -97,7 +97,7 @@ function media(box,v,full,ready,fail,end,waiting){
   measured=true;
   var src=video?(v.hls?'HLS':'HTML5'):v.type==='yt'?'YouTube':'Vimeo';
   var zoom=Math.round(100*Math.min(r.width/W.innerWidth,r.height/W.innerHeight));
-  note('Trailer Clean 2.8.3 · '+src+' · '+zoom+'% · верх '+Math.round(r.top)+' px');
+  if(W.console&&W.console.log)W.console.log('Trailer Clean 2.8.4',src,zoom+'%',Math.round(r.top)+'px');
  }
  function volume(x){
   try{if(video)video.volume=x;else if(v.type==='yt')p.setVolume(Math.round(x*100));else p.setVolume(x).catch(function(){});}catch(ignore){}
@@ -105,7 +105,7 @@ function media(box,v,full,ready,fail,end,waiting){
  function show(){
   if(dead||hold||shown)return;
   fit();shown=true;ready();
-  if(!full&&!measured)setTimeout(measure,450);
+  if(!full&&!measured)measure();
   if(!full){clearInterval(fade);fade=setInterval(function(){vol=Math.min(.6,vol+.06);volume(vol);if(vol>=.6)clearInterval(fade);},90);}
  }
  function error(){if(!dead&&!hold)fail();}
@@ -209,23 +209,18 @@ function full(e){
  active={stop:close,object:o};
  function layout(show){
   if(!info||!left)return;
-  clearTimeout(hero.__ksSwap);clearTimeout(hero.__ksReset);
+  clearTimeout(hero.__ksReset);
   if(!hero.classList.contains('ks-transition')){
    body.style.setProperty('--ks-height',body.offsetHeight+'px');
    body.style.setProperty('--ks-shift',Math.min(0,body.getBoundingClientRect().left-info.getBoundingClientRect().left)+'px');
    hero.classList.add('ks-transition');
    void body.offsetWidth;
   }
-  function swap(){
-   hero.classList.toggle('ks-cinematic',show);
-   void body.offsetWidth;
-   hero.classList.remove('ks-switch');
-   if(!show)hero.__ksReset=setTimeout(function(){
-    hero.classList.remove('ks-transition');body.style.removeProperty('--ks-height');body.style.removeProperty('--ks-shift');
-   },620);
-  }
-  if(hero.classList.contains('ks-cinematic')===show)swap();
-  else{hero.classList.add('ks-switch');hero.__ksSwap=setTimeout(swap,320);}
+  // Change geometry once and let the existing controls move without a blank frame.
+  hero.classList.toggle('ks-cinematic',show);
+  if(!show)hero.__ksReset=setTimeout(function(){
+   hero.classList.remove('ks-transition');body.style.removeProperty('--ks-height');body.style.removeProperty('--ks-shift');
+  },620);
  }
  function reveal(show){
   if(show===visible)return;
@@ -375,11 +370,10 @@ function install(){
  'body.ks-live .head:before,body.ks-live .head:after,body.ks-live .head__body:before,body.ks-live .head__body:after{background:transparent!important;box-shadow:none!important}',
  'body.ks-live .head{filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}',
  'body.ks-live .head,body.ks-live .head__body{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}',
- 'body.ks-live .background{opacity:0!important;transition:opacity .65s ease!important}',
+ 'body.ks-live .background{opacity:0!important;transition:opacity .8s ease-in-out!important}',
  '.ks-transition .full-start-new__body{min-height:var(--ks-height)}',
  '.ks-transition .full-start-new__left{transition:opacity .52s ease-in-out}',
- '.ks-transition .full-start-new__right{min-width:0;transition:opacity .54s ease-in-out!important;will-change:opacity}',
- '.ks-transition.ks-switch .full-start-new__right{opacity:0!important;transition:opacity .26s ease-in-out!important}',
+ '.ks-transition .full-start-new__right{min-width:0;transform:translate3d(0,0,0);transition:transform .52s cubic-bezier(.22,.61,.36,1)!important}',
  '.ks-transition .full-start-new__title,.ks-transition .full-start-new__tagline{transition:none!important}',
  '.ks-cinematic .full-start-new__body{align-items:center}',
  '.ks-cinematic .full-start-new__left{opacity:0;pointer-events:none}',
@@ -392,7 +386,7 @@ function install(){
  '.ks-cinematic .full-start-new__reactions{max-width:46vw;font-size:.93em;margin-bottom:.65em;min-height:2em}',
  '.ks-cinematic .full-start-new__buttons{flex-wrap:wrap;max-width:60vw;overflow:visible}',
  '.ks-cinematic .full-start-new__buttons .full-start__button{margin:.24em .48em .24em 0;font-size:1.17em}',
- '.full-start__background.ks-still-hidden{opacity:0!important;animation:none!important;transition:opacity .9s ease-in-out!important}',
+ '.full-start__background.ks-still-hidden{opacity:0!important;animation:none!important;transition:opacity .8s ease-in-out!important}',
  '.ks-manual{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden;background:#000}',
  '.ks-backdrop{position:fixed;overflow:hidden;max-width:none!important;max-height:none!important;border:0;display:block;pointer-events:none;z-index:2;opacity:0;transition:opacity .8s ease-in-out;',
  '-webkit-mask-image:'+mask+';-webkit-mask-composite:source-in;',
@@ -418,7 +412,7 @@ function install(){
  if(L.Player&&L.Player.listener&&L.Player.listener.follow)['start','create','external'].forEach(function(k){L.Player.listener.follow(k,stop);});
  W.addEventListener('pagehide',function(){stop();if(manual)manual();});
  function announce(){
-  note('Trailer Clean 2.8.3 · RU → любой язык');
+  note('Trailer Clean 2.8.4 · RU → любой язык');
   // Repeat the extension check once on this device. Only inspect text, never execute.
   var url='https://is.gd/PgAK8L',flag='ksChecked283';
   try{
@@ -431,7 +425,7 @@ function install(){
      req.native(url,function(str){
       if(typeof str!=='string'||active||manual)return;
       var version=/Lampa Trailer Clean (\d+\.\d+\.\d+)/.exec(str);
-      if(version&&version[1]!=='2.8.3')note('Проверка ссылки · получена версия '+version[1]);
+      if(version&&version[1]!=='2.8.4')note('Проверка ссылки · получена версия '+version[1]);
       else if(!/Lampa\./.test(str))note(/<html|<!doctype/i.test(str)?'Проверка ссылки · пришла HTML-страница':'Проверка ссылки · нет кода Lampa');
      },function(){},false,{dataType:'text'});
     }catch(ignore){}
