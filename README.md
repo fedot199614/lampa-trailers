@@ -1,27 +1,15 @@
-# Lampa Anime Lite
+# Lampa Trailer Clean
 
-Experimental lightweight Lampa anime client optimized for low-memory Android TV boxes.
+Фоновые трейлеры в карточке фильма или сериала в Lampa. Приоритет у русскоязычных роликов, затем используются доступные варианты на других языках.
 
-## Install
+## Установка
 
-Add this URL in Lampa → Extensions:
+1. Отключите другие версии Trailer Clean.
+2. Откройте [файл плагина](./tr.js) на опубликованном сайте GitHub Pages и скопируйте его адрес. Если вы читаете это на github.com, откройте ссылку на сайт в разделе Deployments → github-pages и добавьте к адресу сайта `tr.js`.
+3. В Lampa откройте «Настройки → Расширения → Добавить плагин», вставьте адрес и перезапустите приложение.
 
-`https://cdn.jsdelivr.net/gh/fedot199614/lampa-anime-lite@main/index.js`
+Обновления публикуются по тому же пути из ветки `main`. После публикации возможна задержка из-за кеша. Установленную версию видно в уведомлении при запуске.
 
-Immediate/raw URL:
+## Проверка
 
-`https://raw.githubusercontent.com/fedot199614/lampa-anime-lite/main/index.js`
-
-## Goals
-
-- TV-remote-first catalog
-- no backdrop, blur, dashboard animations, account sync or background refresh
-- lazy video loading
-- bounded rendering (24 catalog cards / 30 detected direct streams)
-- direct HLS/MP4/WebM/DASH playback when exposed by the upstream response
-
-This is an independent experimental client, not the official YummyAnime plugin. It uses the public Yani API application header documented by the official client. Availability and permission for third-party use remain controlled by the API operator.
-
-## Limitations
-
-Protected iframe-only sources cannot be played directly by Lampa. No account/login features in v0.1.0.
+В корне проекта выполните `npm test` и `npm run check`. Тесты имитируют Lampa и события плеера. Доступность конкретных трейлеров и воспроизведение на телевизоре нужно проверять отдельно.
