@@ -1,4 +1,4 @@
-/* Lampa Trailer Clean 2.8.5 | ES5, UTF-8 */
+/* Lampa Trailer Clean 2.8.6 | ES5, UTF-8 */
 (function(W,D){
 'use strict';
 if(W.__ksTrailerCleanV1)return;
@@ -70,7 +70,7 @@ function media(box,v,full,ready,fail,end,waiting){
  function sizeBackdropOnce(){
   if(full)return;
   var w=W.innerWidth,hg=W.innerHeight;
-  var width=Math.ceil(Math.max(w,hg*16/9)*1.35);
+  var width=Math.ceil(Math.max(w,hg*16/9));
   var height=Math.ceil(width*9/16);
   box.style.width=w+'px';box.style.height=hg+'px';
   box.style.left='0px';box.style.top='0px';
@@ -78,7 +78,7 @@ function media(box,v,full,ready,fail,end,waiting){
   box.style.left=-origin.left+'px';box.style.top=-(origin.top||0)+'px';
   layer.style.width=width+'px';layer.style.height=height+'px';
   layer.style.left=Math.floor((w-width)/2)+'px';
-  layer.style.top=Math.floor((hg-height)/2)+'px';
+  layer.style.top=Math.floor((hg-height)/2-hg/8)+'px';
  }
  function measure(){
   if(dead||hold||full||measured||!shown)return;
@@ -89,7 +89,7 @@ function media(box,v,full,ready,fail,end,waiting){
   measured=true;
   var src=video?(v.hls?'HLS':'HTML5'):v.type==='yt'?'YouTube':'Vimeo';
   var zoom=Math.round(100*Math.min(r.width/W.innerWidth,r.height/W.innerHeight));
-  if(W.console&&W.console.log)W.console.log('Trailer Clean 2.8.5',src,zoom+'%',Math.round(r.top)+'px');
+  if(W.console&&W.console.log)W.console.log('Trailer Clean 2.8.6',src,zoom+'%',Math.round(r.top)+'px');
  }
  function volume(x){
   try{if(video)video.volume=x;else if(v.type==='yt')p.setVolume(Math.round(x*100));else p.setVolume(x).catch(function(){});}catch(ignore){}
@@ -357,7 +357,7 @@ function install(){
  };
  var style=D.createElement('style');
  var mask='linear-gradient(to right,rgba(0,0,0,.17),rgba(0,0,0,.33) 23%,rgba(0,0,0,.68) 39%,#000 54%,#000 100%),'+
-  'linear-gradient(to bottom,rgba(0,0,0,.74),#000 14%,#000 65%,rgba(0,0,0,.54) 77%,rgba(0,0,0,.08) 96%,transparent)';
+  'linear-gradient(to bottom,rgba(0,0,0,.74),#000 14%,#000 49%,rgba(0,0,0,.93) 54%,rgba(0,0,0,.55) 62%,rgba(0,0,0,.12) 70%,transparent 74%)';
  style.textContent=[
  'body.ks-live .head:before,body.ks-live .head:after,body.ks-live .head__body:before,body.ks-live .head__body:after{background:transparent!important;box-shadow:none!important}',
  'body.ks-live .head{filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}',
@@ -389,7 +389,7 @@ function install(){
  '.ks-backdrop .ks-film,.ks-backdrop .ks-film iframe,.ks-backdrop .ks-film video{max-width:none!important;max-height:none!important}',
  '.ks-film video,.ks-film iframe,.ks-film>div{display:block;width:100%!important;height:100%!important;border:0}',
  '.ks-backdrop .ks-film iframe,.ks-backdrop .ks-film video{position:absolute!important;top:0!important;left:0!important;margin:0!important;padding:0!important;object-position:center!important}',
- '.ks-backdrop video{object-fit:cover}.ks-manual video{object-fit:contain}',
+ '.ks-backdrop video{object-fit:contain}.ks-manual video{object-fit:contain}',
  '.modal.ks-cinema{padding:0!important;background:#000!important;z-index:9999!important}',
  '.ks-cinema .modal__content,.ks-cinema .modal__body,.ks-cinema .scroll,.ks-cinema .scroll__content,.ks-cinema .scroll__body{width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;padding:0!important;margin:0!important;overflow:hidden!important}',
  '.ks-cinema .modal__head,.ks-cinema .modal__footer,.ks-cinema .head-backward{display:none!important}',
@@ -404,7 +404,7 @@ function install(){
  if(L.Player&&L.Player.listener&&L.Player.listener.follow)['start','create','external'].forEach(function(k){L.Player.listener.follow(k,stop);});
  W.addEventListener('pagehide',function(){stop();if(manual)manual();});
  function announce(){
-  note('Trailer Clean 2.8.5 · RU → любой язык');
+  note('Trailer Clean 2.8.6 · RU → любой язык');
   // Repeat the extension check once on this device. Only inspect text, never execute.
   var url='https://is.gd/PgAK8L',flag='ksChecked283';
   try{
@@ -417,7 +417,7 @@ function install(){
      req.native(url,function(str){
       if(typeof str!=='string'||active||manual)return;
       var version=/Lampa Trailer Clean (\d+\.\d+\.\d+)/.exec(str);
-      if(version&&version[1]!=='2.8.5')note('Проверка ссылки · получена версия '+version[1]);
+      if(version&&version[1]!=='2.8.6')note('Проверка ссылки · получена версия '+version[1]);
       else if(!/Lampa\./.test(str))note(/<html|<!doctype/i.test(str)?'Проверка ссылки · пришла HTML-страница':'Проверка ссылки · нет кода Lampa');
      },function(){},false,{dataType:'text'});
     }catch(ignore){}
