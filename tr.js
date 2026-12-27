@@ -1,4 +1,4 @@
-/* Lampa Trailer Clean 2.8.6 | ES5, UTF-8 */
+/* Lampa Trailer Clean 2.8.7 | ES5, UTF-8 */
 (function(W,D){
 'use strict';
 if(W.__ksTrailerCleanV1)return;
@@ -89,7 +89,7 @@ function media(box,v,full,ready,fail,end,waiting){
   measured=true;
   var src=video?(v.hls?'HLS':'HTML5'):v.type==='yt'?'YouTube':'Vimeo';
   var zoom=Math.round(100*Math.min(r.width/W.innerWidth,r.height/W.innerHeight));
-  if(W.console&&W.console.log)W.console.log('Trailer Clean 2.8.6',src,zoom+'%',Math.round(r.top)+'px');
+  if(W.console&&W.console.log)W.console.log('Trailer Clean 2.8.7',src,zoom+'%',Math.round(r.top)+'px');
  }
  function volume(x){
   try{if(video)video.volume=x;else if(v.type==='yt')p.setVolume(Math.round(x*100));else p.setVolume(x).catch(function(){});}catch(ignore){}
@@ -98,7 +98,7 @@ function media(box,v,full,ready,fail,end,waiting){
   if(dead||hold||shown)return;
   shown=true;ready();
   if(!full&&!measured)measure();
-  if(!full){clearInterval(fade);fade=setInterval(function(){vol=Math.min(.6,vol+.06);volume(vol);if(vol>=.6)clearInterval(fade);},90);}
+  if(!full){clearInterval(fade);var step=0;fade=setInterval(function(){vol=Math.min(1,++step/10);volume(vol);if(vol>=1)clearInterval(fade);},90);}
  }
  function error(){if(!dead&&!hold)fail();}
  function finish(){if(!dead)end();}
@@ -404,7 +404,7 @@ function install(){
  if(L.Player&&L.Player.listener&&L.Player.listener.follow)['start','create','external'].forEach(function(k){L.Player.listener.follow(k,stop);});
  W.addEventListener('pagehide',function(){stop();if(manual)manual();});
  function announce(){
-  note('Trailer Clean 2.8.6 · RU → любой язык');
+  note('Trailer Clean 2.8.7 · RU → любой язык');
   // Repeat the extension check once on this device. Only inspect text, never execute.
   var url='https://is.gd/PgAK8L',flag='ksChecked283';
   try{
@@ -417,7 +417,7 @@ function install(){
      req.native(url,function(str){
       if(typeof str!=='string'||active||manual)return;
       var version=/Lampa Trailer Clean (\d+\.\d+\.\d+)/.exec(str);
-      if(version&&version[1]!=='2.8.6')note('Проверка ссылки · получена версия '+version[1]);
+      if(version&&version[1]!=='2.8.7')note('Проверка ссылки · получена версия '+version[1]);
       else if(!/Lampa\./.test(str))note(/<html|<!doctype/i.test(str)?'Проверка ссылки · пришла HTML-страница':'Проверка ссылки · нет кода Lampa');
      },function(){},false,{dataType:'text'});
     }catch(ignore){}
