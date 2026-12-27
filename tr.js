@@ -1,9 +1,9 @@
-/* Lampa Trailer Clean 2.8.2 | ES5, UTF-8 */
+/* Lampa Trailer Clean 2.8.3 | ES5, UTF-8 */
 (function(W,D){
 'use strict';
 if(W.__ksTrailerCleanV1)return;
 var initialEvents=window.Lampa && window.Lampa.Listener;
-var L=window.Lampa, active, manual, cache=Object.create(null), libs={}, slots=[];
+var L=window.Lampa, measured=false, active, manual, cache=Object.create(null), libs={}, slots=[];
 var bad=/\b(teaser|featurette|interview|behind.the.scenes|bloopers|deleted.scene|sneak.peek|clip|promo|tv.spot|reaction|first.look|shorts)\b|тизер|интервью|отрывок|закулис|за кадром|фрагмент|промо|короткий ролик|fan.?made|фанатск|обзор|разбор|реакция|трейлер игры/i;
 var trailer=/\btrailer\b|трейлер/i;
 function note(s){if(L.Noty)L.Noty.show(s,{time:3000});}
@@ -69,22 +69,43 @@ function media(box,v,full,ready,fail,end,waiting){
  var layer=D.createElement('div');layer.className='ks-film';box.appendChild(layer);
  function fit(){
   if(full||dead)return;
-  // Same oversized 16:9 stage as 2.7.0, including under the header.
-  var width=Math.ceil(Math.max(W.innerWidth,W.innerHeight*16/9)*1.35);
-  var height=Math.ceil(width*9/16);
-  layer.style.width=width+'px';layer.style.height=height+'px';
-  box.style.width=width+'px';box.style.height=height+'px';
+  // Keep mask at viewport size. Zoom only the media plane, once.
+  var w=W.innerWidth,hg=W.innerHeight,width=Math.ceil(Math.max(w,hg*16/9)),height=Math.ceil(width*9/16);
+  box.style.width=w+'px';box.style.height=hg+'px';
   box.style.left='0px';box.style.top='0px';
   var origin=box.getBoundingClientRect();
-  box.style.left=Math.floor((W.innerWidth-width)/2-origin.left)+'px';
-  box.style.top=Math.floor((W.innerHeight-height)/2-(origin.top||0))+'px';
+  box.style.left=-origin.left+'px';box.style.top=-(origin.top||0)+'px';
+  layer.style.width=width+'px';layer.style.height=height+'px';
+  layer.style.left=(w-width)/2+'px';layer.style.top=(hg-height)/2+'px';
+  layer.style.transformOrigin='50% 50%';
+  layer.style.transform='scale(1.35)';
+  var node=video||layer.querySelector('iframe');
+  if(!node)return;
+  // Some TV styles cap embedded players independently of their parent.
+  var rect=node.getBoundingClientRect();
+  if(rect.width>0&&rect.height>0){
+   var z=Math.max(1.35*width/rect.width,1.35*height/rect.height);
+   if(z>1.005&&z<1.7)layer.style.transform='scale('+(1.35*z)+')';
+  }
+ }
+ function measure(){
+  if(dead||hold||full||measured||!shown)return;
+  var node=video||layer.querySelector('iframe');
+  if(!node)return;
+  var r=node.getBoundingClientRect();
+  if(!(r.width>0&&r.height>0))return;
+  measured=true;
+  var src=video?(v.hls?'HLS':'HTML5'):v.type==='yt'?'YouTube':'Vimeo';
+  var zoom=Math.round(100*Math.min(r.width/W.innerWidth,r.height/W.innerHeight));
+  note('Trailer Clean 2.8.3 · '+src+' · '+zoom+'% · верх '+Math.round(r.top)+' px');
  }
  function volume(x){
   try{if(video)video.volume=x;else if(v.type==='yt')p.setVolume(Math.round(x*100));else p.setVolume(x).catch(function(){});}catch(ignore){}
  }
  function show(){
   if(dead||hold||shown)return;
-  shown=true;ready();
+  fit();shown=true;ready();
+  if(!full&&!measured)setTimeout(measure,450);
   if(!full){clearInterval(fade);fade=setInterval(function(){vol=Math.min(.6,vol+.06);volume(vol);if(vol>=.6)clearInterval(fade);},90);}
  }
  function error(){if(!dead&&!hold)fail();}
@@ -351,6 +372,7 @@ function install(){
  var mask='linear-gradient(to right,rgba(0,0,0,.17),rgba(0,0,0,.33) 23%,rgba(0,0,0,.68) 39%,#000 54%,#000 100%),'+
   'linear-gradient(to bottom,rgba(0,0,0,.74),#000 14%,#000 65%,rgba(0,0,0,.54) 77%,rgba(0,0,0,.08) 96%,transparent)';
  style.textContent=[
+ 'body.ks-live .head:before,body.ks-live .head:after,body.ks-live .head__body:before,body.ks-live .head__body:after{background:transparent!important;box-shadow:none!important}',
  'body.ks-live .head{filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}',
  'body.ks-live .head,body.ks-live .head__body{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}',
  'body.ks-live .background{opacity:0!important;transition:opacity .65s ease!important}',
@@ -372,7 +394,7 @@ function install(){
  '.ks-cinematic .full-start-new__buttons .full-start__button{margin:.24em .48em .24em 0;font-size:1.17em}',
  '.full-start__background.ks-still-hidden{opacity:0!important;animation:none!important;transition:opacity .9s ease-in-out!important}',
  '.ks-manual{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden;background:#000}',
- '.ks-backdrop{position:fixed;border:0;display:block;pointer-events:none;z-index:2;opacity:0;transition:opacity .8s ease-in-out;',
+ '.ks-backdrop{position:fixed;overflow:hidden;max-width:none!important;max-height:none!important;border:0;display:block;pointer-events:none;z-index:2;opacity:0;transition:opacity .8s ease-in-out;',
  '-webkit-mask-image:'+mask+';-webkit-mask-composite:source-in;',
  'mask-image:'+mask+';mask-composite:intersect;',
  '-webkit-mask-size:100vw 100vh;-webkit-mask-position:center;-webkit-mask-repeat:no-repeat;',
@@ -380,6 +402,7 @@ function install(){
  '.ks-film{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}',
  '.ks-backdrop .ks-film,.ks-backdrop .ks-film iframe,.ks-backdrop .ks-film video{max-width:none!important;max-height:none!important}',
  '.ks-film video,.ks-film iframe,.ks-film>div{display:block;width:100%!important;height:100%!important;border:0}',
+ '.ks-backdrop .ks-film iframe,.ks-backdrop .ks-film video{position:absolute!important;top:0!important;left:0!important;margin:0!important;padding:0!important;object-position:center!important}',
  '.ks-backdrop video{object-fit:cover}.ks-manual video{object-fit:contain}',
  '.modal.ks-cinema{padding:0!important;background:#000!important;z-index:9999!important}',
  '.ks-cinema .modal__content,.ks-cinema .modal__body,.ks-cinema .scroll,.ks-cinema .scroll__content,.ks-cinema .scroll__body{width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;padding:0!important;margin:0!important;overflow:hidden!important}',
@@ -394,7 +417,27 @@ function install(){
  });
  if(L.Player&&L.Player.listener&&L.Player.listener.follow)['start','create','external'].forEach(function(k){L.Player.listener.follow(k,stop);});
  W.addEventListener('pagehide',function(){stop();if(manual)manual();});
- function announce(){note('Trailer Clean 2.8.2 · RU → любой язык');}
+ function announce(){
+  note('Trailer Clean 2.8.3 · RU → любой язык');
+  // Repeat the extension check once on this device. Only inspect text, never execute.
+  var url='https://is.gd/PgAK8L',flag='ksChecked283';
+  try{
+   if(!L.Plugins||!L.Plugins.loaded||L.Plugins.loaded().indexOf(url)<0||!L.Reguest||W.sessionStorage.getItem(flag))return;
+   W.sessionStorage.setItem(flag,'1');
+   setTimeout(function(){
+    if(active||manual)return;
+    try{
+     var req=new L.Reguest();req.timeout(5000);
+     req.native(url,function(str){
+      if(typeof str!=='string'||active||manual)return;
+      var version=/Lampa Trailer Clean (\d+\.\d+\.\d+)/.exec(str);
+      if(version&&version[1]!=='2.8.3')note('Проверка ссылки · получена версия '+version[1]);
+      else if(!/Lampa\./.test(str))note(/<html|<!doctype/i.test(str)?'Проверка ссылки · пришла HTML-страница':'Проверка ссылки · нет кода Lampa');
+     },function(){},false,{dataType:'text'});
+    }catch(ignore){}
+   },4000);
+  }catch(ignore){}
+ }
  if(W.appready)announce();else L.Listener.follow('app',function(e){if(e.type==='ready')announce();});
 }
 install();
